@@ -92,6 +92,19 @@ na camada Silver:
 - Validade do formato de `purchase_state` (sigla de 2 caracteres)
 - Padronização em minúsculas de `product` e `category`
 
+## Exemplos de resultado
+
+### Camada Gold — Faturamento por estado / Demanda por periodo
+
+![Faturamento por estado](imagens/Faturamento_por_estado.png)
+
+![Demanda por período](imagens/Demanda_por_periodo.png)
+
+### Testes de qualidade de dados
+
+![Testes passando](imagens/testes.png)
+
+
 ## Próximos passos (evolução futura)
 
 - Migrar para Delta Lake para viabilizar upsert incremental e auditoria
