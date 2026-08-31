@@ -42,7 +42,7 @@ e Parquet.
   de precisão e notação científica na exibição.
 
 ## Estrutura do projeto
-
+``` 
 voltmart-orders-pipeline/
 ├── data/
 │ ├── raw/ # dado original
@@ -59,7 +59,7 @@ voltmart-orders-pipeline/
 │ └── test_data_quality.py
 └── notebooks/
 └── exploracao.ipynb
-
+```
 ## Como rodar
 
 ```bash
