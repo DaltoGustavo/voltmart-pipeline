@@ -1,25 +1,24 @@
 from pyspark.sql import functions as F
+from pyspark.sql import SparkSession
+from helpers import configurar_ambiente_spark, ler_parquet, escrever_parquet
 
 def run_bronze(spark, input_path, output_path):
     """
     ingestão dos dados brutos sem nenhuma transformação.
     """
-    df = spark.read.parquet(input_path)
+    df = ler_parquet(spark, input_path)
     df = (
         df
         .withColumn("_ingestion_timestamp", F.current_timestamp())
         .withColumn("_source_file", F.lit(input_path))
     )
 
-    df.write.mode("overwrite").parquet(output_path)
+    escrever_parquet(df, output_path)
     return df
 
 if __name__=="__main__":
-    import os
-    from pyspark.sql import SparkSession
 
-    os.environ["HADOOP_HOME"] = "C:\\hadoop"
-    os.environ["PATH"] += os.pathsep + "C:\\hadoop\\bin"
+    configurar_ambiente_spark()
 
     spark = SparkSession.builder.appName("teste-bronze").getOrCreate()
 
