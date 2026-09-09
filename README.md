@@ -20,6 +20,17 @@ e Parquet.
 - **Silver**: limpeza e padronização conforme requisitos (ver tabela abaixo).
 - **Gold**: agregações de negócio, faturamento por estado e demanda por período do dia.
 
+Duas responsabilidades transversais dão suporte às três camadas:
+
+- **`helpers.py`**: centraliza funções reutilizadas por todos os scripts do pipeline
+  (configuração do ambiente Spark, leitura e escrita de Parquet), evitando duplicação
+  de código entre bronze/silver/gold/main.
+
+- **`validations.py`**: valida schema e integridade da chave primária antes de cada
+  carga, em todas as camadas. Se uma camada gerar um schema divergente do esperado, ou
+  a chave primária apresentar nulos/duplicatas, o pipeline interrompe a execução
+  imediatamente, evitando propagar dado inválido para a próxima camada.
+
 ## Requisitos de limpeza aplicados (Silver)
 
 | Coluna | Transformação |
@@ -40,25 +51,27 @@ e Parquet.
   é processado todo de uma vez e não exige updates incrementais. 
 - Valores monetários usam `DecimalType` em vez de `double`, para evitar problemas
   de precisão e notação científica na exibição.
+- A validação de qualidade de dados falha (fail-fast) em vez de apenas registrar um aviso, para garantir que nenhuma camada seja alimentada com dado
+  fora do schema esperado ou com chave primária corrompida.
 
 ## Estrutura do projeto
 ``` 
 voltmart-orders-pipeline/
 ├── data/
-│ ├── raw/ # dado original
+│ ├── raw/
 │ ├── bronze/
 │ ├── silver/
 │ └── gold/
 ├── src/
-│ ├── main.py # orquestra o pipeline completo
+│ ├── main.py
+│ ├── helpers.py
+│ ├── validations.py
 │ ├── bronze.py
 │ ├── silver.py
 │ └── gold.py
 ├── tests/
-│ ├── conftest.py # fixtures do pytest (SparkSession, DataFrames)
+│ ├── conftest.py
 │ └── test_data_quality.py
-└── notebooks/
-└── exploracao.ipynb
 ```
 ## Como rodar
 
@@ -92,6 +105,20 @@ na camada Silver:
 - Validade do formato de `purchase_state` (sigla de 2 caracteres)
 - Padronização em minúsculas de `product` e `category`
 
+## Validação de qualidade de dados
+
+Além dos testes automatizados, o pipeline
+valida a qualidade dos dados em tempo de execução, antes de cada carga:
+
+- **Validação de schema**: confere se as colunas esperadas existem no DataFrame,
+  com o tipo de dado correto.
+- **Validação de chave primária**: confere ausência de nulos e duplicatas na(s)
+  coluna(s) que identificam unicamente cada linha.
+
+Essas validações rodam em bronze, silver e nas duas agregações da gold, e lançam uma
+exceção (`ValueError`) caso encontrem divergência, interrompendo o pipeline antes que
+um dado inválido chegue à próxima camada.
+
 ## Exemplos de resultado
 
 ### Camada Gold — Faturamento por estado / Demanda por periodo
@@ -103,6 +130,10 @@ na camada Silver:
 ### Testes de qualidade de dados
 
 ![Testes passando](imagens/testes.png)
+
+### Validação de qualidade de dados em execução
+
+![Validação de schema e chave primária](imagens/teste_qualidade_dados.png)
 
 
 ## Próximos passos (evolução futura)
