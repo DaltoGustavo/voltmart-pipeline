@@ -1,6 +1,7 @@
 import os
 import sys
 
+
 def configurar_ambiente_spark():
     """
     Função para configurar o ambiente virtual necessário (Hadoop/winutils + Python) para o spark funcionar corretamente no windows.
@@ -19,9 +20,9 @@ def ler_parquet(spark, path):
 
     return df
 
+
 def escrever_parquet(df, path, mode="overwrite"):
     """
     Função que escreve um DataFrame em parquet no caminho especificado.
     """
     df.write.mode(mode).parquet(path)
-  
